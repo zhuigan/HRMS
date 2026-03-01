@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI智能分析 - 智慧人力资源管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .analysis-container {
+            padding: 3rem 0;
+        }
+        .result-card {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+        <div class="container">
+            <a class="navbar-brand" href="/">智慧人力资源管理系统</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">首页</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/ai-analysis">AI智能分析</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <section class="analysis-container">
+        <div class="container">
+            <h2 class="mb-4">AI智能分析工具</h2>
+            
+            <div class="row mb-6">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">简历与职位匹配分析</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="jobDescription" class="form-label">职位描述</label>
+                                <textarea class="form-control" id="jobDescription" rows="3" placeholder="输入职位描述信息..."></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label for="resumeContent" class="form-label">简历内容</label>
+                                <textarea class="form-control" id="resumeContent" rows="5" placeholder="输入简历内容..."></textarea>
+                            </div>
+                            <button id="analyzeResumeBtn" class="btn btn-primary">分析匹配度</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="mb-0">员工离职风险预测</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="employeeInfo" class="form-label">员工信息</label>
+                                <textarea class="form-control" id="employeeInfo" rows="8" placeholder="输入员工信息，包括职位、入职时间、绩效、近期表现等..."></textarea>
+                            </div>
+                            <button id="predictTurnoverBtn" class="btn btn-primary">预测离职风险</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="result-card">
+                <h5>分析结果</h5>
+                <div id="analysisResult" class="mt-3">
+                    <p>请选择上述任一分析功能并点击按钮获取结果...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-dark text-white py-4 mt-8">
+        <div class="container text-center">
+            <p>&copy; 2023 智慧人力资源管理系统</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 简历分析按钮点击事件
+            document.getElementById('analyzeResumeBtn').addEventListener('click', function() {
+                const jobDescription = document.getElementById('jobDescription').value;
+                const resumeContent = document.getElementById('resumeContent').value;
+                
+                if (!jobDescription || !resumeContent) {
+                    alert('请输入职位描述和简历内容');
+                    return;
+                }
+                
+                document.getElementById('analysisResult').innerHTML = '<p>正在分析，请稍候...</p>';
+                
+                axios.post('/api/ai/analyze/resume', null, {
+                    params: {
+                        jobDescription: jobDescription,
+                        resumeContent: resumeContent
+                    }
+                })
+                .then(response => {
+                    if (response.data.code === 200) {
+                        document.getElementById('analysisResult').innerHTML = 
+                            '<pre style="white-space: pre-wrap;">' + response.data.data + '</pre>';
+                    } else {
+                        document.getElementById('analysisResult').innerHTML = 
+                            '<p class="text-danger">分析失败: ' + response.data.msg + '</p>';
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('analysisResult').innerHTML = 
+                        '<p class="text-danger">请求失败: ' + error.message + '</p>';
+                });
+            });
+            
+            // 离职风险预测按钮点击事件
+            document.getElementById('predictTurnoverBtn').addEventListener('click', function() {
+                const employeeInfo = document.getElementById('employeeInfo').value;
+                
+                if (!employeeInfo) {
+                    alert('请输入员工信息');
+                    return;
+                }
+                
+                document.getElementById('analysisResult').innerHTML = '<p>正在预测，请稍候...</p>';
+                
+                axios.post('/api/ai/predict/turnover', null, {
+                    params: {
+                        employeeInfo: employeeInfo
+                    }
+                })
+                .then(response => {
+                    if (response.data.code === 200) {
+                        document.getElementById('analysisResult').innerHTML = 
+                            '<pre style="white-space: pre-wrap;">' + response.data.data + '</pre>';
+                    } else {
+                        document.getElementById('analysisResult').innerHTML = 
+                            '<p class="text-danger">预测失败: ' + response.data.msg + '</p>';
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('analysisResult').innerHTML = 
+                        '<p class="text-danger">请求失败: ' + error.message + '</p>';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+    
